@@ -4,6 +4,7 @@ const messageSlice = createSlice({
   name: "message",
   initialState: {
     messagesByConversation: {},
+    artifactsByConversation: {},
   },
   reducers: {
     setMessages: (state, action) => {
@@ -12,7 +13,8 @@ const messageSlice = createSlice({
     },
     mergeMessages: (state, action) => {
       const { conversationId, messages } = action.payload;
-      const currentMessages = state.messagesByConversation[conversationId] || [];
+      const currentMessages =
+        state.messagesByConversation[conversationId] || [];
       const mergedMessages = [...messages];
       const availableMessages = new Map();
 
@@ -38,8 +40,13 @@ const messageSlice = createSlice({
       state.messagesByConversation[conversationId] ??= [];
       state.messagesByConversation[conversationId].push(message);
     },
+    setArtifacts: (state, action) => {
+      const { conversationId, artifacts } = action.payload;
+      state.artifactsByConversation[conversationId] = artifacts;
+    },
   },
 });
 
-export const { setMessages, mergeMessages, addMessage } = messageSlice.actions;
+export const { setMessages, mergeMessages, addMessage, setArtifacts } =
+  messageSlice.actions;
 export default messageSlice.reducer;

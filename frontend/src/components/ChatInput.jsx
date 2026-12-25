@@ -13,7 +13,7 @@ import {
 import React, { useState } from "react";
 import sendMessage from "../features/sendMessage";
 import { useDispatch, useSelector } from "react-redux";
-import { addMessage } from "../redux/messageSlice";
+import { addMessage, setArtifacts } from "../redux/messageSlice";
 import { createConversation } from "../features/createConversation";
 import {
   addConversation,
@@ -74,6 +74,12 @@ function ChatInput() {
       if (typeof data?.answer !== "string" || !data.answer.trim()) {
         throw new Error("The assistant returned an empty response. Please try again.");
       }
+      dispatch(
+        setArtifacts({
+          conversationId: conversation._id,
+          artifacts: data.artifacts || [],
+        }),
+      );
       dispatch(
         addMessage({
           conversationId: conversation._id,

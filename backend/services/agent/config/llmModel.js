@@ -12,7 +12,7 @@ const gemini = new ChatGoogleGenerativeAI({
 const openrouter = new ChatOpenRouter({
   model: "deepseek/deepseek-chat",
   temperature: 0,
-  maxTokens: 2500,
+  maxTokens: 8000,
 });
 export const getModel = async (agent) => {
   switch (agent) {
@@ -21,7 +21,7 @@ export const getModel = async (agent) => {
     case "search":
       return groq;
     case "coding":
-      return groq;
+      return openrouter;
 
     default:
       return groq;

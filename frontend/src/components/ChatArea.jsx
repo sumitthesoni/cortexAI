@@ -4,7 +4,7 @@ import MessageList from "./MessageList";
 import ChatInput from "./chatInput";
 import { useDispatch, useSelector } from "react-redux";
 import getMessages from "../features/getMessages";
-import { mergeMessages } from "../redux/messageSlice";
+import { mergeMessages, setArtifacts } from "../redux/messageSlice";
 
 function ChatArea() {
   const { selectedConversation } = useSelector((state) => state.conversation);
@@ -24,24 +24,43 @@ function ChatArea() {
     handledConversationId.current = selectedConversationId;
     if (selectedConversationTitle === "New Chat") return;
 
-    let isCurrentConversation = true;
     const getMessage = async () => {
-      const data = await getMessages(selectedConversationId);
-      if (isCurrentConversation) {
+      try {
+        const data = await getMessages(selectedConversationId);
+        console.log(data);
+
+        if (!Array.isArray(data)) {
+          throw new Error("getMessages did not return an array");
+        }
+
         dispatch(
           mergeMessages({
             conversationId: selectedConversationId,
             messages: data,
           }),
         );
+
+        const latestArtifactMessage = [...data]
+          .reverse()
+          .find(
+            (msg) => Array.isArray(msg.artifacts) && msg.artifacts.length > 0,
+          );
+
+        dispatch(
+          setArtifacts({
+            conversationId: selectedConversationId,
+            artifacts: latestArtifactMessage?.artifacts ?? [],
+          }),
+        );
+      } catch (error) {
+        console.error("Failed to load messages:", error);
+        handledConversationId.current = null; // allow a retry
       }
     };
-    getMessage();
 
-    return () => {
-      isCurrentConversation = false;
-    };
+    getMessage();
   }, [selectedConversationId, selectedConversationTitle, dispatch]);
+
   return (
     <div className="flex-1 flex flex-col min-w-0">
       <Nav />
