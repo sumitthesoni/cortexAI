@@ -7,7 +7,6 @@ import {
   PenSquare,
   Plus,
   User,
-  UserIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -20,6 +19,7 @@ import { createConversation } from "../features/createConversation";
 import { getConversations } from "../features/getConversations";
 import logOut from "../features/logOut";
 import { setUserData } from "../redux/userSlice";
+import BillingDrawer from "./BillingDrawer.jsx";
 
 function SideBar() {
   const [collapsed, setcollapsed] = useState(false);
@@ -28,6 +28,7 @@ function SideBar() {
   const [isCreatingConversation, setIsCreatingConversation] = useState(false);
   const [createConversationError, setCreateConversationError] = useState("");
   const [conversationLoadError, setConversationLoadError] = useState("");
+  const [showBilling, setShowBilling] = useState(false);
   const creatingConversation = useRef(false);
   const { conversations, selectedConversation } = useSelector(
     (state) => state.conversation,
@@ -87,7 +88,7 @@ function SideBar() {
         </button>
         <button
           className="flex items-center justify-center w-9 h-9 rounded-xl text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
-          onClick={()=>dispatch(setSelectedConversation(null))}
+          onClick={() => dispatch(setSelectedConversation(null))}
           disabled={isCreatingConversation}
           aria-label="Create conversation"
         >
@@ -162,7 +163,7 @@ function SideBar() {
         <div className="px-4 pt-4 pb-1">
           <button
             className="w-full flex items-center justify-center gap-2 text-sm font-medium text-white bg-linear-to-br from-indigo-500 to-violet-700 rounded-xl py-[10px] border-none cursor-pointer hover:opacity-90 transition-opacity duration-150 disabled:cursor-not-allowed disabled:opacity-60"
-            onClick={()=>dispatch(setSelectedConversation(null))}
+            onClick={() => dispatch(setSelectedConversation(null))}
             disabled={isCreatingConversation}
           >
             <Plus size={15} />
@@ -239,7 +240,10 @@ function SideBar() {
                 </p>
               </div>
               <div className="flex gap-1">
-                <button className="flex items-center justify-center w-7 h-7 rounded-[7px] border-none bg-transparent text-yellow-600 cursor-pointer hover:bg-white/[0.08] hover:text-slate-400 transition-all duration-150">
+                <button
+                  onClick={() => setShowBilling(true)}
+                  className="flex items-center justify-center w-7 h-7 rounded-[7px] border-none bg-transparent text-yellow-600 cursor-pointer hover:bg-white/[0.08] hover:text-slate-400 transition-all duration-150"
+                >
                   <Coins size={16} />
                 </button>
                 <button
@@ -260,6 +264,8 @@ function SideBar() {
           )}
         </div>
       </div>
+
+      <BillingDrawer open={showBilling} onClose={() => setShowBilling(false)} />
     </div>
   );
 }
