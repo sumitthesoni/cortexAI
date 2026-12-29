@@ -1,4 +1,3 @@
-
 import {
   AIMessage,
   HumanMessage,
@@ -7,6 +6,7 @@ import {
 import { getEncoding } from "js-tiktoken";
 import { getModel } from "../config/llmModel.js";
 import { getMemory } from "../config/memory.js";
+import { deductCredits } from "../utils/deductCredits.js";
 
 const MAX_INPUT_TOKENS = 6000;
 const MAX_OUTPUT_TOKENS = 1024;
@@ -23,7 +23,9 @@ export const chatAgent = async (state) => {
 
     const history = await getMemory(state.conversationId);
 
-    const createSystemPrompt = (searchContext) => `You are CortexAI, an intelligent AI assistant.
+    const createSystemPrompt = (
+      searchContext,
+    ) => `You are CortexAI, an intelligent AI assistant.
 
 ${searchContext ? `Web Search Results:\n${searchContext}\nAnswer the user using the above search results.` : ""}
 
@@ -66,8 +68,7 @@ Formatting:
       const url =
         typeof result.url === "string" ? result.url.slice(0, 500) : "";
 
-      const content =
-        typeof result.content === "string" ? result.content : "";
+      const content = typeof result.content === "string" ? result.content : "";
 
       const entryPrefix = `\n- ${title}${url ? ` (${url})` : ""}\n`;
 
@@ -103,9 +104,7 @@ Formatting:
       );
     }
 
-    const messages = [
-      new SystemMessage(createSystemPrompt(searchContext)),
-    ];
+    const messages = [new SystemMessage(createSystemPrompt(searchContext))];
 
     let inputTokens =
       countTokens(messages[0].content) +
@@ -121,8 +120,7 @@ Formatting:
         continue;
       }
 
-      const historyTokens =
-        countTokens(msg.content) + MESSAGE_TOKEN_OVERHEAD;
+      const historyTokens = countTokens(msg.content) + MESSAGE_TOKEN_OVERHEAD;
 
       if (inputTokens + historyTokens > MAX_INPUT_TOKENS) {
         break;
@@ -145,6 +143,7 @@ Formatting:
     const response = await llm.invoke(messages, {
       max_completion_tokens: MAX_OUTPUT_TOKENS,
     });
+    await deductCredits(state.userId, "chat");
 
     const answer =
       typeof response.content === "string"

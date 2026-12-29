@@ -3,6 +3,7 @@ import { getModel } from "../config/llmModel.js";
 import { generatePdf } from "../utils/generatePdf.js";
 import { uploadToS3 } from "../utils/uploadToS3.js";
 import { getFromS3 } from "../utils/getFromS3.js";
+import { deductCredits } from "../utils/deductCredits.js";
 
 export const pdfAgent = async (state) => {
   try {
@@ -41,6 +42,7 @@ Topic: ${state.prompt}
       .trim();
 
     const data = JSON.parse(content);
+    await deductCredits(state.userId, "pdf");
 
     // Generate PDF
     const pdfBuffer = await generatePdf(data);
@@ -56,8 +58,6 @@ Topic: ${state.prompt}
 
     // Generate a presigned download URL (10 minutes)
     const downloadUrl = await getFromS3(filename, 10 * 60);
-
-    console.log("PDF Download URL:", downloadUrl);
 
     return {
       ...state,

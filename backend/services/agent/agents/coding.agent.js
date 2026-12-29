@@ -1,4 +1,5 @@
 import { getModel } from "../config/llmModel.js";
+import { deductCredits } from "../utils/deductCredits.js";
 
 const getTextContent = (content) => {
   if (typeof content === "string") return content;
@@ -136,17 +137,24 @@ ${state.prompt}
     try {
       data = parseFilesResponse(res.content);
     } catch (parseError) {
-      console.warn("Generated project was not valid JSON; requesting one correction.");
-      res = await llm.invoke(`Convert the following response into valid JSON matching this exact schema: {"files":[{"name":"filename","content":"file contents"}]}. Preserve all file contents. Escape newlines and quotes inside JSON strings. Return only the JSON object, without markdown or explanation.\n\nResponse to correct:\n${getTextContent(res.content)}`);
+      console.warn(
+        "Generated project was not valid JSON; requesting one correction.",
+      );
+      res = await llm.invoke(
+        `Convert the following response into valid JSON matching this exact schema: {"files":[{"name":"filename","content":"file contents"}]}. Preserve all file contents. Escape newlines and quotes inside JSON strings. Return only the JSON object, without markdown or explanation.\n\nResponse to correct:\n${getTextContent(res.content)}`,
+      );
       try {
         data = parseFilesResponse(res.content);
       } catch (error) {
-        throw new Error("Could not parse the generated project after one correction attempt. Please try again.", {
-          cause: error || parseError,
-        });
+        throw new Error(
+          "Could not parse the generated project after one correction attempt. Please try again.",
+          {
+            cause: error || parseError,
+          },
+        );
       }
     }
-
+    await deductCredits(state.userId, "coding");
     return {
       ...state,
       aiResponse: "Code Generated Successfully",
@@ -160,7 +168,6 @@ ${state.prompt}
       ],
     };
   }
-
   // STEP 3: Other coding intents
   const res = await llm.invoke(`
     The user's intent is: ${intent}
@@ -179,7 +186,7 @@ ${state.prompt}
     User Request:
     ${state.prompt}
   `);
-
+  await deductCredits(state.userId, "coding");
   return {
     ...state,
     aiResponse: res.content,

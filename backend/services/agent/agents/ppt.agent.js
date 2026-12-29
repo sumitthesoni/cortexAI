@@ -1,4 +1,5 @@
 import { getModel } from "../config/llmModel.js";
+import { deductCredits } from "../utils/deductCredits.js";
 import { generatePpt } from "../utils/generatePpt.js";
 import { getFromS3 } from "../utils/getFromS3.js";
 import { uploadToS3 } from "../utils/uploadToS3.js";
@@ -38,6 +39,7 @@ Topic:
 ${state.prompt}`;
 
     const res = await llm.invoke(prompt);
+    await deductCredits(state.userId, "ppt");
 
     // remove code fences in case the model adds them anyway
     const json = res.content.replace(/```json|```/g, "").trim();
