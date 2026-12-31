@@ -7,6 +7,7 @@ import { getEncoding } from "js-tiktoken";
 import { getModel } from "../config/llmModel.js";
 import { getMemory } from "../config/memory.js";
 import { deductCredits } from "../utils/deductCredits.js";
+import { checkAgentLimit } from "../config/agentLimit.js";
 
 const MAX_INPUT_TOKENS = 6000;
 const MAX_OUTPUT_TOKENS = 1024;
@@ -19,6 +20,7 @@ const countTokens = (text) => encoding.encode(text).length;
 
 export const chatAgent = async (state) => {
   try {
+    await checkAgentLimit(state.userId, "chat");
     const llm = await getModel("chat");
 
     const history = await getMemory(state.conversationId);
@@ -169,17 +171,11 @@ Formatting:
       ...state,
       aiResponse: answer,
     };
-
   } catch (error) {
-    console.error("❌ Chat Agent Error:", error);
-
+    console.log(error);
     return {
       ...state,
-      aiResponse: `❌ **Chat Error**
-
-${error.message || "Something went wrong while processing your request."}
-
-Please try again.`,
+      aiResponse: error?.data?.message || "Failed to generate chat",
     };
   }
 };

@@ -1,12 +1,13 @@
-
 import { getModel } from "../config/llmModel.js";
 import { generatePdf } from "../utils/generatePdf.js";
 import { uploadToS3 } from "../utils/uploadToS3.js";
 import { getFromS3 } from "../utils/getFromS3.js";
 import { deductCredits } from "../utils/deductCredits.js";
+import { checkAgentLimit } from "../config/agentLimit.js";
 
 export const pdfAgent = async (state) => {
   try {
+    await checkAgentLimit(state.userId, "pdf");
     const llm = await getModel("pdf");
 
     const prompt = `
@@ -50,11 +51,7 @@ Topic: ${state.prompt}
     // Upload PDF to S3
     const filename = `pdf-${Date.now()}.pdf`;
 
-    await uploadToS3(
-      filename,
-      pdfBuffer,
-      "application/pdf"
-    );
+    await uploadToS3(filename, pdfBuffer, "application/pdf");
 
     // Generate a presigned download URL (10 minutes)
     const downloadUrl = await getFromS3(filename, 10 * 60);
@@ -71,13 +68,11 @@ Topic: ${state.prompt}
 ⏳ Link expires in 10 minutes.
       `,
     };
-
   } catch (error) {
-    console.error("❌ PDF Agent Error:", error);
-
+    console.log(error);
     return {
       ...state,
-      aiResponse: "PDF generation failed. Please try again.",
+      aiResponse: error?.data?.message || "Failed to generate pdf",
     };
   }
 };

@@ -1,6 +1,7 @@
 import { useSelector } from "react-redux";
 import MessageBubble from "./MessageBubble";
 import LoadingAnimation from "./LoadingAnimation";
+import { useEffect, useRef } from "react";
 
 const EMPTY_MESSAGES = [];
 
@@ -11,7 +12,18 @@ function MessageList() {
     (state) =>
       state.message.messagesByConversation[conversationId] || EMPTY_MESSAGES,
   );
+  const bottomRef=useRef(null)
   const isLoading = useSelector((state) => state.message.isLoading);
+useEffect(()=>{
+requestAnimationFrame(()=>{
+  bottomRef?.current.scrollIntoView({
+    behavior:"smooth",
+    block:"end"
+  })
+})
+},[messages.length,isLoading])
+
+
   return (
     <div className="flex-1 overflow-y-auto px-6 py-6 space-y-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {messages.length == 0 || !selectedConversation ? (
@@ -59,6 +71,7 @@ function MessageList() {
           
         </div>
       )}
+      <div ref={bottomRef}/>
     </div>
   );
 }

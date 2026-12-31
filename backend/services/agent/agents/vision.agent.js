@@ -3,9 +3,12 @@ import axios from "axios";
 import { uploadToS3 } from "../utils/uploadToS3.js";
 import { getFromS3 } from "../utils/getFromS3.js";
 import { deductCredits } from "../utils/deductCredits.js";
+import { checkAgentLimit } from "../config/agentLimit.js";
 
 export const visionAgent = async (state) => {
   try {
+    await checkAgentLimit(state.userId, "vision");
+
     const llm = await getModel("image");
 
     const res = await llm.invoke(
@@ -48,7 +51,7 @@ ${state.prompt}`,
 
     await uploadToS3(filename, buffer, "image/png");
 
-    const downloadUrl = await getFromS3(filename, 60*24);
+    const downloadUrl = await getFromS3(filename, 60 * 24);
 
     return {
       ...state,
@@ -62,17 +65,10 @@ ${state.prompt}`,
       `,
     };
   } catch (error) {
-    console.error("❌ Vision Agent Error:", error);
-
+    console.log(error);
     return {
       ...state,
-      aiResponse: `
-❌ **Image Generation Failed**
-
-${error.message || "Something went wrong while generating the image."}
-
-Please try again.
-      `,
+      aiResponse: error?.data?.message || "Failed to generate response",
     };
   }
 };

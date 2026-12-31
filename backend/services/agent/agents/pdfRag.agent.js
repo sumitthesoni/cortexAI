@@ -5,11 +5,13 @@ import { vectorStore } from "../config/vectorDb.js";
 import { getModel } from "../config/llmModel.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { deductCredits } from "../utils/deductCredits.js";
+import { checkAgentLimit } from "../config/agentLimit.js";
 export const pdfRag = async (state) => {
   let store;
   let filter;
 
   try {
+    await checkAgentLimit(state.userId, "pdf");
     const buffer = await fs.readFile(state.file.path);
     const pdf = new PDFParse({
       data: buffer,
@@ -61,7 +63,7 @@ export const pdfRag = async (state) => {
     console.log(error);
     return {
       ...state,
-      aiResponse: "Failed to Analyze pdf",
+      aiResponse: error?.data?.message || "Failed to generate response",
     };
   } finally {
     try {

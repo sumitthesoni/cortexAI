@@ -2,9 +2,11 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { getModel } from "../config/llmModel.js";
 import fs from "fs/promises";
 import { deductCredits } from "../utils/deductCredits.js";
+import { checkAgentLimit } from "../config/agentLimit.js";
 
 export const imageAnalyzer = async (state) => {
   try {
+    await checkAgentLimit(state.userId, "vision");
     const llm = await getModel("imageAnalyzer");
 
     if (!state.file?.path) {
@@ -51,7 +53,10 @@ export const imageAnalyzer = async (state) => {
         ? response.content
         : Array.isArray(response.content)
           ? response.content
-              .filter((part) => part?.type === "text" && typeof part.text === "string")
+              .filter(
+                (part) =>
+                  part?.type === "text" && typeof part.text === "string",
+              )
               .map((part) => part.text)
               .join("\n")
           : "";
@@ -71,10 +76,10 @@ export const imageAnalyzer = async (state) => {
       aiResponse,
     };
   } catch (error) {
-    console.error("Image analysis failed:", error);
+    console.log(error);
     return {
       ...state,
-      aiResponse: "Failed to analyze file",
+      aiResponse: error?.data?.message || "Failed to generate image",
     };
   } finally {
     if (state.file?.path) {
