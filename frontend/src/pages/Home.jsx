@@ -12,6 +12,7 @@ import ArtiFact from "../components/ArtiFact";
 function Home() {
   const dispatch = useDispatch();
   const {userData} = useSelector(state=>state.user)
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [loginError, setLoginError] = useState("");
   const signInInProgress = useRef(false);
@@ -60,9 +61,12 @@ function Home() {
   return (
     <div className="h-screen flex bg-[#0d0f14] text-white overflow-hidden">
 
-<SideBar/>
+<SideBar
+  mobileOpen={mobileSidebarOpen}
+  onMobileOpenChange={setMobileSidebarOpen}
+/>
 <ChatArea/>
-<ArtiFact/>
+<ArtiFact mobileSidebarOpen={mobileSidebarOpen} />
 
 
 

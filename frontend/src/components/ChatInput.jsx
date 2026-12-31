@@ -14,7 +14,7 @@ import {
 import React, { useState } from "react";
 import sendMessage from "../features/sendMessage";
 import { useDispatch, useSelector } from "react-redux";
-import { addMessage, setArtifacts } from "../redux/messageSlice";
+import { addMessage, setArtifacts, setIsLoading } from "../redux/messageSlice";
 import { createConversation } from "../features/createConversation";
 import {
   addConversation,
@@ -33,6 +33,7 @@ function ChatInput() {
   const { selectedConversation } = useSelector((state) => state.conversation);
   const dispatch = useDispatch();
   const handleSendMessage = async () => {
+    dispatch(setIsLoading(true));
     try {
       let conversation = selectedConversation;
       if (!conversation) {
@@ -80,6 +81,7 @@ function ChatInput() {
       setValue("");
       setError("");
       const data = await sendMessage(formData);
+      dispatch(setIsLoading(false));
       setSelectedFile(null);
       if (typeof data?.answer !== "string" || !data.answer.trim()) {
         throw new Error(

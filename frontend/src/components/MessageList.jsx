@@ -1,13 +1,17 @@
-import React from "react";
 import { useSelector } from "react-redux";
 import MessageBubble from "./MessageBubble";
+import LoadingAnimation from "./LoadingAnimation";
+
+const EMPTY_MESSAGES = [];
 
 function MessageList() {
   const { selectedConversation } = useSelector((state) => state.conversation);
   const conversationId = selectedConversation?._id;
   const messages = useSelector(
-    (state) => state.message.messagesByConversation[conversationId] || [],
+    (state) =>
+      state.message.messagesByConversation[conversationId] || EMPTY_MESSAGES,
   );
+  const isLoading = useSelector((state) => state.message.isLoading);
   return (
     <div className="flex-1 overflow-y-auto px-6 py-6 space-y-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {messages.length == 0 || !selectedConversation ? (
@@ -50,6 +54,9 @@ function MessageList() {
               />
             </div>
           ))}
+
+          {isLoading && <LoadingAnimation/>}
+          
         </div>
       )}
     </div>

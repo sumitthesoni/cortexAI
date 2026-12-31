@@ -1,12 +1,14 @@
 import { MessageSquare } from "lucide-react";
-import React from "react";
 import { useSelector } from "react-redux";
+
+const EMPTY_MESSAGES = [];
 
 function Nav() {
   const { selectedConversation } = useSelector((state) => state.conversation);
   const messages = useSelector(
     (state) =>
-      state.message.messagesByConversation[selectedConversation?._id] || [],
+      state.message.messagesByConversation[selectedConversation?._id] ||
+      EMPTY_MESSAGES,
   );
   return (
     <>

@@ -3,6 +3,7 @@ import { createSlice } from "@reduxjs/toolkit";
 const messageSlice = createSlice({
   name: "message",
   initialState: {
+    isLoading:false,
     messagesByConversation: {},
     artifactsByConversation: {},
   },
@@ -44,9 +45,12 @@ const messageSlice = createSlice({
       const { conversationId, artifacts } = action.payload;
       state.artifactsByConversation[conversationId] = artifacts;
     },
+    setIsLoading: (state, action) => {
+      state.isLoading= action.payload;
+    },
   },
 });
 
-export const { setMessages, mergeMessages, addMessage, setArtifacts } =
+export const { setMessages, mergeMessages, addMessage, setArtifacts,setIsLoading } =
   messageSlice.actions;
 export default messageSlice.reducer;

@@ -58,11 +58,11 @@ function BillingDrawer({ open, onClose }) {
             className="fixed inset-0 bg-black z-40"
           />
           <motion.div
-            initial={{ x: "100%" }}
+            initial={{ x: "100vw" }}
             animate={{ x: 0 }}
-            exit={{ x: "100%" }}
+            exit={{ x: "100vw" }}
             transition={{ duration: 0.25 }}
-            className="fixed right-0 top-0 z-50 h-screen w-[380px] bg-[#0f1117] border-l border-white/10 shadow-2xl flex flex-col"
+            className="fixed right-0 top-0 z-50 h-screen w-full max-w-[380px] bg-[#0f1117] border-l border-white/10 shadow-2xl flex flex-col"
           >
             <div className="flex items-center justify-between p-5 border-b border-white/10">
               <div>
