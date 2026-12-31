@@ -26,7 +26,7 @@ function BillingDrawer({ open, onClose }) {
               dispatch(setUserData(refreshedUser));
             }
           } catch (error) {
-            console.error("Payment verification failed:", error);
+            
           }
         },
         theme: {
@@ -36,7 +36,6 @@ function BillingDrawer({ open, onClose }) {
       const razorpay = new window.Razorpay(options);
       razorpay.open();
     } catch (error) {
-      console.error("Unable to start checkout:", error);
     }
   };
   const credits = userData?.credits ?? 0;

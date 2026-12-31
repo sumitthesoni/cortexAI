@@ -98,8 +98,7 @@ export const vectorStore = async (docs) => {
     await store.addDocuments(docs);
 
     return { store, filter };
-  } catch (error) {
-    console.error("Weaviate Vector Store Error:", error);
+  } catch {
     throw error;
   }
 };

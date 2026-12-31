@@ -172,7 +172,6 @@ Formatting:
       aiResponse: answer,
     };
   } catch (error) {
-    console.log(error);
     return {
       ...state,
       aiResponse: error?.data?.message || "Failed to generate chat",

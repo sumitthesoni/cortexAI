@@ -25,9 +25,6 @@ export const agent = async (req, res, next) => {
     });
     const response = result.aiResponse;
     if (typeof response !== "string" || !response.trim()) {
-      console.error("Agent graph completed without a text response:", {
-        agent: result.agent,
-      });
       return res.status(502).json({
         message:
           "The selected agent did not return a response. Please try Chat or Search.",

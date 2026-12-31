@@ -60,7 +60,6 @@ export const pdfRag = async (state) => {
       aiResponse: response.content,
     };
   } catch (error) {
-    console.log(error);
     return {
       ...state,
       aiResponse: error?.data?.message || "Failed to generate response",

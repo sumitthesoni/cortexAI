@@ -48,8 +48,7 @@ function SideBar({ mobileOpen, onMobileOpenChange }) {
         const data = await getConversations();
         dispatch(setConversations(data));
         setConversationLoadError("");
-      } catch (error) {
-        console.error("Failed to load conversations:", error);
+      } catch {
         setConversationLoadError(
           "Could not load conversations. Please check your connection and try again.",
         );
@@ -68,8 +67,7 @@ function SideBar({ mobileOpen, onMobileOpenChange }) {
     try {
       const data = await createConversation();
       dispatch(addConversation(data));
-    } catch (error) {
-      console.error("Failed to create conversation:", error);
+    } catch {
       setCreateConversationError(
         "Could not create a chat. Please check your connection and try again.",
       );

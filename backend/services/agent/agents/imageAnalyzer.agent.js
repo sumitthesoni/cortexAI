@@ -67,8 +67,7 @@ export const imageAnalyzer = async (state) => {
 
     try {
       await deductCredits(state.userId, "vision");
-    } catch (creditError) {
-      console.error("Failed to deduct vision credits:", creditError);
+    } catch {
     }
 
     return {
@@ -76,7 +75,6 @@ export const imageAnalyzer = async (state) => {
       aiResponse,
     };
   } catch (error) {
-    console.log(error);
     return {
       ...state,
       aiResponse: error?.data?.message || "Failed to generate image",
@@ -86,9 +84,7 @@ export const imageAnalyzer = async (state) => {
       try {
         await fs.unlink(state.file.path);
       } catch (error) {
-        if (error.code !== "ENOENT") {
-          console.error("Failed to remove uploaded image:", error);
-        }
+        void error;
       }
     }
   }

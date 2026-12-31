@@ -15,9 +15,6 @@ const getTextContent = (content) => {
 const parseFilesResponse = (content) => {
   const raw = getTextContent(content).trim();
 
-  console.log("Raw response length:", raw.length);
-  console.log("Raw response preview:", raw.slice(0, 2000));
-
   // Remove Markdown code fences
   const cleaned = raw
     .replace(/^```(?:json)?\s*/i, "")
@@ -33,8 +30,6 @@ const parseFilesResponse = (content) => {
 
     return data;
   } catch (firstError) {
-    console.error("Direct JSON parsing failed:", firstError.message);
-
     // Try extracting JSON object from surrounding text
     const start = cleaned.indexOf("{");
     const end = cleaned.lastIndexOf("}");
@@ -77,8 +72,6 @@ export const codingAgent = async (state) => {
   `);
 
     const intent = getTextContent(intentRes.content).trim();
-
-    console.log("Detected Intent:", intent);
 
     // STEP 2: Code Generation
     if (intent === "CODE_GENERATION") {
@@ -140,9 +133,6 @@ ${state.prompt}
       try {
         data = parseFilesResponse(res.content);
       } catch (parseError) {
-        console.warn(
-          "Generated project was not valid JSON; requesting one correction.",
-        );
         res = await llm.invoke(
           `Convert the following response into valid JSON matching this exact schema: {"files":[{"name":"filename","content":"file contents"}]}. Preserve all file contents. Escape newlines and quotes inside JSON strings. Return only the JSON object, without markdown or explanation.\n\nResponse to correct:\n${getTextContent(res.content)}`,
         );
@@ -196,7 +186,6 @@ ${state.prompt}
       artifacts: [],
     };
   } catch (error) {
-    console.log(error);
     return {
       ...state,
       aiResponse: error?.data?.message || "Failed to generate code",

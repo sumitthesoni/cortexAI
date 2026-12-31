@@ -27,7 +27,6 @@ function ChatArea() {
     const getMessage = async () => {
       try {
         const data = await getMessages(selectedConversationId);
-        console.log(data);
 
         if (!Array.isArray(data)) {
           throw new Error("getMessages did not return an array");
@@ -52,8 +51,7 @@ function ChatArea() {
             artifacts: latestArtifactMessage?.artifacts ?? [],
           }),
         );
-      } catch (error) {
-        console.error("Failed to load messages:", error);
+      } catch {
         handledConversationId.current = null; // allow a retry
       }
     };

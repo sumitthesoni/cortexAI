@@ -22,7 +22,6 @@ function Home() {
       const { data } = await api.post("/api/auth/login", { token });
       dispatch(setUserData(data));
     } catch (error) {
-      console.error("Failed to complete Google sign-in:", error);
       throw error;
     }
   };
@@ -50,7 +49,6 @@ function Home() {
           setLoginError("A Google sign-in request was already in progress. Please try again.");
           break;
         default:
-          console.error("Google sign-in failed:", error);
           setLoginError("Unable to sign in with Google. Please try again.");
       }
     } finally {

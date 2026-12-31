@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 function LoadingAnimation() {
   const Thinking_Lables = ["Sumit", "Rahul", "RadheGovind"];

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import Markdown from "react-markdown";
 import { Check, Copy, ExternalLink, X } from "lucide-react";
 import remarkGfm from "remark-gfm";
